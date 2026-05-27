@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adamsbridge — Reports</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-critical:      #E24B4A;
+    --color-critical-bg:   #FCEBEB;
+    --color-critical-text: #791F1F;
+    --color-high:          #EF9F27;
+    --color-high-bg:       #FAEEDA;
+    --color-high-text:     #854F0B;
+    --color-medium:        #D85A30;
+    --color-medium-bg:     #FAECE7;
+    --color-medium-text:   #993C1D;
+    --color-low:           #639922;
+    --color-low-bg:        #EAF3DE;
+    --color-low-text:      #3B6D11;
+    --color-info:          #378ADD;
+    --color-info-bg:       #E6F1FB;
+    --color-info-text:     #0C447C;
+    --sidebar-bg:          #1A1F2E;
+    --sidebar-border:      rgba(255,255,255,0.08);
+    --topbar-bg:           #1A1F2E;
+    --surface:             #FFFFFF;
+    --page-bg:             #F4F5F8;
+    --border:              #E5E7EB;
+    --border-light:        #F0F1F4;
+    --table-header-bg:     #2D3348;
+    --text-primary:        #111827;
+    --text-secondary:      #6B7280;
+    --text-tertiary:       #9CA3AF;
+    --brand:               #E8A128;
+    --brand-dark:          #C8871A;
+    --font: 'DM Sans', sans-serif;
+    --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+
+  body {
+    font-family: var(--font);
+    background: var(--page-bg);
+    color: var(--text-primary);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px; min-width: 220px;
+    background: var(--sidebar-bg);
+    display: flex; flex-direction: column; height: 100vh;
+  }
+
+  .logo {
+    padding: 16px 18px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--sidebar-border); flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 32px; height: 32px; background: var(--brand);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+  .logo-badge {
+    font-size: 9px; font-weight: 600; background: rgba(232,161,40,0.25);
+    color: var(--brand); padding: 2px 7px; border-radius: 20px; margin-left: 2px;
+  }
+
+  .nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+  .nav::-webkit-scrollbar { width: 0; }
+
+  .nav-section-label {
+    display: block; font-size: 10px; font-weight: 600;
+    color: rgba(255,255,255,0.30);
+    letter-spacing: .10em; text-transform: uppercase; padding: 10px 10px 5px;
+  }
+
+  a.nav-item { text-decoration: none; color: #C8CDD8; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 10px; border-radius: var(--radius-md);
+    cursor: pointer; color: #C8CDD8;
+    font-size: 13.5px; font-weight: 400;
+    transition: background .15s, color .15s;
+    position: relative; margin-bottom: 2px; user-select: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.10); color: #fff; font-weight: 500; }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 20px; background: var(--brand); border-radius: 0 4px 4px 0;
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.60; }
+  .nav-item.active .nav-icon, .nav-item:hover .nav-icon { opacity: 1; }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; font-weight: 600;
+    background: rgba(226,75,74,0.20); color: #F09595; padding: 1px 7px; border-radius: 20px;
+  }
+
+  .sidebar-footer { padding: 12px 10px; border-top: 1px solid var(--sidebar-border); flex-shrink: 0; }
+  .user-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: var(--radius-md); cursor: pointer; transition: background .15s;
+  }
+  .user-item:hover { background: rgba(255,255,255,0.06); }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #D85A30, #E8A128);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 500; color: #fff; }
+  .user-role { font-size: 11px; color: rgba(200,205,216,0.6); margin-top: 1px; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--topbar-bg); padding: 0 20px; height: 52px;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .topbar-grid {
+    display: grid; grid-template-columns: repeat(3,5px); grid-template-rows: repeat(3,5px);
+    gap: 3px; cursor: pointer; flex-shrink: 0;
+  }
+  .topbar-grid span { display: block; width: 5px; height: 5px; background: rgba(255,255,255,0.55); border-radius: 1px; }
+  .topbar-logo-text { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.02em; flex-shrink: 0; }
+  .topbar-logo-dot  { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex-shrink: 0; }
+  .topbar-spacer    { flex: 1; }
+  .topbar-actions   { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  .icon-btn-dark {
+    width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-md); cursor: pointer; color: rgba(255,255,255,0.65);
+    transition: all .15s; position: relative; flex-shrink: 0;
+  }
+  .icon-btn-dark:hover { background: rgba(255,255,255,0.09); color: #fff; }
+  .notif-dot {
+    position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--color-critical); border: 1.5px solid var(--topbar-bg);
+  }
+
+  .org-pill-dark {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 11px 5px 8px; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: var(--radius-md); cursor: pointer; font-size: 12.5px; font-weight: 500;
+    color: rgba(255,255,255,0.85); transition: border-color .15s; flex-shrink: 0;
+  }
+  .org-pill-dark:hover { border-color: rgba(255,255,255,0.28); }
+  .org-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex-shrink: 0; }
+
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 20px; padding: 4px 12px 4px 4px; cursor: pointer;
+    transition: background .15s; flex-shrink: 0;
+  }
+  .user-chip:hover { background: rgba(255,255,255,0.16); }
+  .user-chip-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg,#D85A30,#E8A128);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #fff;
+  }
+  .user-chip-name { font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; overflow-y: auto; padding: 22px 24px; min-width: 0; }
+  .content::-webkit-scrollbar { width: 5px; }
+  .content::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 10px; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; flex-wrap: wrap; gap: 10px;
+  }
+  .page-title { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+  .header-actions { display: flex; align-items: center; gap: 7px; }
+
+  .action-btn {
+    display: flex; align-items: center; gap: 6px; padding: 7px 13px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface); cursor: pointer; font-family: var(--font);
+    font-size: 12.5px; font-weight: 500; color: var(--text-secondary);
+    transition: all .15s; white-space: nowrap;
+  }
+  .action-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .action-btn:hover { background: var(--page-bg); border-color: #C2C6CE; color: var(--text-primary); }
+  .action-btn.danger { color: var(--color-critical); }
+  .action-btn.danger:hover { background: var(--color-critical-bg); border-color: #F09595; }
+
+  .btn-primary {
+    display: flex; align-items: center; gap: 6px; padding: 7px 16px;
+    border: none; border-radius: var(--radius-md); background: var(--brand);
+    cursor: pointer; font-family: var(--font); font-size: 12.5px; font-weight: 700;
+    color: #fff; transition: background .15s; white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--brand-dark); }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+  col.cc  { width: 44px; }
+  col.tu  { width: 32%; }
+  col.rt  { width: 16%; }
+  col.co  { width: 22%; }
+  col.st  { width: 14%; }
+  col.dl  { width: 16%; }
+
+  thead tr { background: var(--table-header-bg); }
+  thead th {
+    padding: 11px 16px; font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.80); text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    white-space: nowrap; user-select: none; cursor: pointer;
+  }
+  thead th:last-child { border-right: none; }
+  thead th:hover { color: #fff; }
+
+  .th-inner { display: flex; align-items: center; gap: 5px; }
+  .fi { width: 12px; height: 12px; opacity: .5; flex-shrink: 0; }
+
+  tbody tr { border-bottom: 1px solid var(--border-light); transition: background .1s; cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FAFBFC; }
+  tbody tr.selected { background: #FFF8EE; }
+
+  tbody td {
+    padding: 13px 16px; font-size: 12.5px; color: var(--text-secondary);
+    border-right: 1px solid var(--border-light); vertical-align: middle;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  tbody td:last-child { border-right: none; }
+
+  .cb-wrap { display: flex; align-items: center; justify-content: center; }
+  input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--brand); cursor: pointer; }
+
+  .target-cell { color: var(--text-primary); font-weight: 500; font-size: 12.5px; }
+  .date-cell   { font-size: 12px; color: var(--text-tertiary); }
+
+  /* status badge */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 20px;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .s-completed { background: #EAF3DE; color: #3B6D11; }
+  .s-completed .status-dot { background: #639922; }
+  .s-pending   { background: #FFF3E0; color: #C25000; }
+  .s-pending .status-dot   { background: #EF9F27; }
+  .s-failed    { background: var(--color-critical-bg); color: var(--color-critical-text); }
+  .s-failed .status-dot    { background: var(--color-critical); }
+
+  /* download links */
+  .dl-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12.5px; font-weight: 600; text-decoration: none;
+    padding: 3px 10px; border-radius: var(--radius-sm);
+    transition: all .15s;
+  }
+  .dl-pdf  { color: #E24B4A; background: #FCEBEB; }
+  .dl-pdf:hover  { background: #F7C1C1; }
+  .dl-html { color: #378ADD; background: #E6F1FB; }
+  .dl-html:hover { background: #BDD9F5; }
+
+  /* report type tag */
+  .report-type {
+    font-size: 12px; color: var(--text-secondary);
+  }
+
+  /* ── PAGINATION ── */
+  .pagination {
+    display: flex; align-items: center; padding: 13px 16px;
+    border-top: 1px solid var(--border-light);
+    font-size: 12.5px; color: var(--text-secondary); flex-wrap: wrap; gap: 8px;
+  }
+  .records-per-page { display: flex; align-items: center; gap: 8px; }
+  .rpp-select {
+    padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); font-size: 12.5px; font-family: var(--font);
+    color: var(--text-primary); cursor: pointer; outline: none;
+  }
+  .page-info { margin: 0 auto; }
+  .page-info strong { font-weight: 600; color: var(--text-primary); }
+  .page-controls { display: flex; align-items: center; gap: 4px; }
+  .page-btn {
+    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); cursor: pointer; font-size: 13px;
+    color: var(--text-secondary); transition: all .15s; font-family: var(--font); user-select: none;
+  }
+  .page-btn:hover  { border-color: #B8BCC4; background: var(--page-bg); color: var(--text-primary); }
+  .page-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .page-header { animation: fadeUp .25s ease both; }
+  .table-wrap  { animation: fadeUp .28s .07s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1L2 4v4c0 3.3 2.5 6 6 7 3.5-1 6-3.7 6-7V4L8 1z" fill="white"/>
+      </svg>
+    </div>
+    <span class="logo-name">adamsbridge</span>
+    <span class="logo-badge">BETA</span>
+  </div>
+
+  <nav class="nav">
+    <span class="nav-section-label">Main</span>
+
+    <a class="nav-item" href="adamsbridge-dashboard.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+        <rect x="1" y="1" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+        <rect x="8.5" y="1" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+        <rect x="1" y="8.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+        <rect x="8.5" y="8.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+      Dashboard
+    </a>
+
+    <a class="nav-item" href="adamsbridge-targets.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="8" cy="8" r="1.2" fill="currentColor"/>
+      </svg>
+      Targets
+    </a>
+
+    <a class="nav-item" href="adamsbridge-scans.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+        <rect x="1.5" y="3" width="13" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/>
+        <line x1="1.5" y1="6.5" x2="14.5" y2="6.5" stroke="currentColor" stroke-width="1.4"/>
+        <line x1="5" y1="10" x2="8.5" y2="10" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+      Scans <span class="nav-badge">3</span>
+    </a>
+
+    <span class="nav-section-label">Security</span>
+
+    <a class="nav-item" href="adamsbridge-vulnerabilities.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1.5L2 4.5V8c0 3.5 2.5 6 6 6.5 3.5-.5 6-3 6-6.5V4.5L8 1.5z" stroke="currentColor" stroke-width="1.4"/>
+        <line x1="8" y1="6" x2="8" y2="9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="8" cy="10.5" r=".7" fill="currentColor"/>
+      </svg>
+      Vulnerabilities
+    </a>
+
+    <a class="nav-item active" href="adamsbridge-reports.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+        <rect x="2.5" y="1.5" width="11" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+        <line x1="5.5" y1="5.5" x2="10.5" y2="5.5" stroke="currentColor" stroke-width="1.3"/>
+        <line x1="5.5" y1="8"   x2="10.5" y2="8"   stroke="currentColor" stroke-width="1.3"/>
+        <line x1="5.5" y1="10.5" x2="8.5" y2="10.5" stroke="currentColor" stroke-width="1.3"/>
+      </svg>
+      Reports
+    </a>
+
+    <a class="nav-item" href="adamsbridge-about.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+        <line x1="8" y1="7" x2="8" y2="11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="8" cy="5.2" r=".7" fill="currentColor"/>
+      </svg>
+      About
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-item">
+      <div class="user-avatar">DK</div>
+      <div>
+        <div class="user-name">Dinesh Kumar</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <header class="topbar">
+    <div class="topbar-grid">
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+    <span class="topbar-logo-text">adamsbridge</span>
+    <div class="topbar-logo-dot"></div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-actions">
+      <div class="icon-btn-dark" title="Notifications">
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1.5C5.5 1.5 3.5 3.5 3.5 6v3L2 11h12l-1.5-2V6C12.5 3.5 10.5 1.5 8 1.5z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M6.5 11.5a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="org-pill-dark">
+        <div class="org-dot"></div>
+        Adamsbridge
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="user-chip">
+        <div class="user-chip-avatar">DK</div>
+        <span class="user-chip-name">DINESH KUMAR</span>
+      </div>
+      <div class="icon-btn-dark" title="Home">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 8L8 2l6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 6v7h3v-3h2v3h3V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="icon-btn-dark" title="Sign out">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M10 11l3-3-3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="13" y1="8" x2="6" y2="8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <div class="page-header">
+      <h1 class="page-title">Reports</h1>
+      <div class="header-actions">
+        <button class="action-btn danger" onclick="deleteSelected()">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 10h8l1-10"
+              stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Delete
+        </button>
+        <button class="btn-primary" onclick="newReport()">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+            <line x1="7" y1="2" x2="7" y2="12" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="2" y1="7" x2="12" y2="7" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          New Report
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col class="cc"><col class="tu"><col class="rt">
+          <col class="co"><col class="st"><col class="dl">
+        </colgroup>
+        <thead>
+          <tr>
+            <th><div class="cb-wrap"><input type="checkbox" id="ca" onchange="toggleAll(this)"></div></th>
+            <th>
+              <div class="th-inner">
+                Target URL
+                <svg class="fi" viewBox="0 0 12 12" fill="none"><path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </div>
+            </th>
+            <th>
+              <div class="th-inner">
+                Report Type
+                <svg class="fi" viewBox="0 0 12 12" fill="none"><path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </div>
+            </th>
+            <th>
+              <div class="th-inner">
+                Created On
+                <svg class="fi" viewBox="0 0 12 12" fill="none"><path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </div>
+            </th>
+            <th>
+              <div class="th-inner">
+                Status
+                <svg class="fi" viewBox="0 0 12 12" fill="none"><path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </div>
+            </th>
+            <th>
+              <div class="th-inner">
+                Download
+                <svg class="fi" viewBox="0 0 12 12" fill="none"><path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+
+      <div class="pagination">
+        <div class="records-per-page">
+          Records Per Page
+          <select class="rpp-select" onchange="changePerPage(this.value)">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+        <div class="page-info" id="pi">
+          Displaying records <strong>1–10</strong> of <strong>10</strong>
+        </div>
+        <div class="page-controls">
+          <button class="page-btn" onclick="goPage(1)">«</button>
+          <button class="page-btn" onclick="goPage(currentPage-1)">‹</button>
+          <button class="page-btn active" id="pn">1</button>
+          <button class="page-btn" onclick="goPage(currentPage+1)">›</button>
+          <button class="page-btn" onclick="goPage(totalPages())">»</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- New Report Modal -->
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:28px 32px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
+    <div style="font-size:16px;font-weight:700;margin-bottom:6px">Generate New Report</div>
+    <div style="font-size:13px;color:#6B7280;margin-bottom:20px">Generate a security report from ZAP scan data</div>
+
+    <div style="margin-bottom:14px">
+      <label style="font-size:12.5px;font-weight:500;color:#6B7280;display:block;margin-bottom:5px">Report Type</label>
+      <select id="rpt-type" style="width:100%;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-family:inherit;font-size:13px;outline:none;background:#fff;cursor:pointer">
+        <option value="html">HTML Report</option>
+        <option value="xml">XML Report</option>
+        <option value="json">JSON Report</option>
+        <option value="pdf">PDF (via HTML print)</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <label style="font-size:12.5px;font-weight:500;color:#6B7280;display:block;margin-bottom:5px">Target (optional filter)</label>
+      <select id="rpt-target" style="width:100%;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-family:inherit;font-size:13px;outline:none;background:#fff;cursor:pointer">
+        <option value="">All Targets</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom:20px">
+      <label style="font-size:12.5px;font-weight:500;color:#6B7280;display:block;margin-bottom:5px">Title</label>
+      <input id="rpt-title" type="text" placeholder="Security Scan Report"
+        style="width:100%;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-family:inherit;font-size:13px;outline:none"
+        onfocus="this.style.borderColor='#E8A128'" onblur="this.style.borderColor='#E5E7EB'"/>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button onclick="closeModal()"
+        style="flex:1;padding:9px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;font-family:inherit;font-size:13px;font-weight:500;color:#6B7280;cursor:pointer">
+        Cancel
+      </button>
+      <button onclick="generateReport()"
+        style="flex:2;padding:9px;border:none;border-radius:8px;background:#E8A128;font-family:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer">
+        Generate Report
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── CONFIG ───────────────────────────────────────────────
+  const ZAP_URLS = ['http://localhost:8080','http://192.168.170.52:8181','http://192.168.170.52:8080'];
+  let ZAP = 'http://localhost:8080';
+  let zapOK = false;
+
+  // ── STORAGE KEY (shared with other pages) ────────────────
+  const STORAGE_KEY = 'adamsbridge_reports';
+
+  function loadReports() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { return []; }
+  }
+
+  function saveReports(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  let reports = loadReports();
+  let currentPage = 1, perPage = 10;
+
+  // ── AUTO-DETECT ZAP ──────────────────────────────────────
+  async function detectZAP() {
+    for (const url of ZAP_URLS) {
+      try {
+        const r = await fetch(`${url}/JSON/core/view/version/?apikey=`, { mode:'cors' });
+        if (r.ok) { ZAP = url; return true; }
+      } catch(e) {}
+    }
+    return false;
+  }
+
+  async function zapGet(path) {
+    const r = await fetch(`${ZAP}/JSON/${path}&apikey=`, { mode:'cors' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  }
+
+  // ── TOAST ────────────────────────────────────────────────
+  function toast(msg, type='success') {
+    let t = document.getElementById('rpt-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'rpt-toast';
+      t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;font-family:inherit;box-shadow:0 4px 20px rgba(0,0,0,0.15);transition:opacity .3s;pointer-events:none';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.background = type === 'success' ? '#EAF3DE' : '#FCEBEB';
+    t.style.color       = type === 'success' ? '#3B6D11'  : '#791F1F';
+    t.style.border      = type === 'success' ? '1px solid #97C459' : '1px solid #F09595';
+    t.style.opacity = '1';
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.style.opacity = '0', 3000);
+  }
+
+  // ── STATUS BADGE ─────────────────────────────────────────
+  function statusBadge(s) {
+    if (s === 'completed') return `<span class="status-badge s-completed"><span class="status-dot"></span>Completed</span>`;
+    if (s === 'pending')   return `<span class="status-badge s-pending"><span class="status-dot"></span>Pending</span>`;
+    return `<span class="status-badge s-failed"><span class="status-dot"></span>Failed</span>`;
+  }
+
+  // ── DOWNLOAD LINK ────────────────────────────────────────
+  function dlLink(r) {
+    const type = r.dlType;
+    const url  = r.dlUrl || null;
+
+    const icons = {
+      HTML: '🌐', PDF: '📄', XML: '🗂️', JSON: '📋'
+    };
+    const clsMap = {
+      HTML: 'dl-html', PDF: 'dl-pdf', XML: 'dl-html', JSON: 'dl-html'
+    };
+
+    if (url) {
+      return `<a class="dl-link ${clsMap[type]||'dl-html'}" href="${url}" target="_blank" onclick="event.stopPropagation()">
+        ${icons[type]||'📄'} ${type}
+      </a>`;
+    }
+    return `<a class="dl-link ${clsMap[type]||'dl-html'}" href="#" onclick="event.stopPropagation();redownload('${r.id}')">
+      ${icons[type]||'📄'} ${type}
+    </a>`;
+  }
+
+  // ── RENDER TABLE ─────────────────────────────────────────
+  function render() {
+    const s = (currentPage - 1) * perPage;
+    const e = Math.min(s + perPage, reports.length);
+
+    if (reports.length === 0) {
+      document.getElementById('tb').innerHTML = `
+        <tr><td colspan="6" style="text-align:center;padding:48px;color:#9CA3AF;font-size:13px">
+          No reports yet — click <strong>New Report</strong> to generate one
+        </td></tr>`;
+      document.getElementById('pi').innerHTML = `Displaying records <strong>0</strong> of <strong>0</strong>`;
+      return;
+    }
+
+    document.getElementById('tb').innerHTML = reports.slice(s, e).map(r => `
+      <tr onclick="this.classList.toggle('selected')">
+        <td><div class="cb-wrap"><input type="checkbox" onclick="event.stopPropagation()"></div></td>
+        <td class="target-cell">${r.target}</td>
+        <td class="report-type">${r.type}</td>
+        <td class="date-cell">${r.createdOn}</td>
+        <td>${statusBadge(r.status)}</td>
+        <td>${dlLink(r)}</td>
+      </tr>`).join('');
+
+    document.getElementById('pi').innerHTML =
+      `Displaying records <strong>${s+1}–${e}</strong> of <strong>${reports.length}</strong>`;
+    document.getElementById('pn').textContent = currentPage;
+  }
+
+  // ── MODAL ────────────────────────────────────────────────
+  function newReport() {
+    // Populate target dropdown from saved targets
+    const targets = JSON.parse(localStorage.getItem('adamsbridge_targets') || '[]');
+    const sel = document.getElementById('rpt-target');
+    sel.innerHTML = '<option value="">All Targets</option>';
+    targets.forEach(t => {
+      const o = document.createElement('option');
+      o.value = t.addr;
+      o.textContent = t.addr;
+      sel.appendChild(o);
+    });
+
+    document.getElementById('rpt-title').value = 'Security Scan Report — ' + new Date().toLocaleDateString();
+    const overlay = document.getElementById('modal-overlay');
+    overlay.style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').style.display = 'none';
+  }
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── GENERATE REPORT ──────────────────────────────────────
+  async function generateReport() {
+    const type   = document.getElementById('rpt-type').value;
+    const target = document.getElementById('rpt-target').value;
+    const title  = document.getElementById('rpt-title').value || 'Security Scan Report';
+
+    closeModal();
+
+    // Add as pending
+    const newRpt = {
+      id:        Date.now(),
+      target:    target || 'All Targets',
+      type:      'Scan Report',
+      createdOn: new Date().toLocaleString(),
+      status:    'pending',
+      dlType:    type.toUpperCase(),
+      dlUrl:     null
+    };
+    reports.unshift(newRpt);
+    saveReports(reports);
+    render();
+    toast('Generating report…', 'success');
+
+    // Try to generate from ZAP
+    try {
+      if (!zapOK) await detectZAP();
+
+      let reportUrl;
+      if (type === 'html' || type === 'pdf') {
+        reportUrl = `${ZAP}/OTHER/core/other/htmlreport/`;
+      } else if (type === 'xml') {
+        reportUrl = `${ZAP}/OTHER/core/other/xmlreport/`;
+      } else if (type === 'json') {
+        reportUrl = `${ZAP}/OTHER/core/other/jsonreport/`;
+      }
+
+      // Fetch the report content
+      const res  = await fetch(reportUrl, { mode: 'cors' });
+      const blob = await res.blob();
+      const ext  = type === 'pdf' ? 'html' : type;
+      const url  = URL.createObjectURL(blob);
+
+      // Update report entry
+      const idx = reports.findIndex(r => r.id === newRpt.id);
+      if (idx !== -1) {
+        reports[idx].status = 'completed';
+        reports[idx].dlUrl  = url;
+        reports[idx].dlType = type === 'pdf' ? 'HTML' : type.toUpperCase();
+      }
+      saveReports(reports);
+      render();
+      toast('Report generated successfully!', 'success');
+
+      // Auto open
+      window.open(url, '_blank');
+
+    } catch(e) {
+      // Mark as failed
+      const idx = reports.findIndex(r => r.id === newRpt.id);
+      if (idx !== -1) reports[idx].status = 'failed';
+      saveReports(reports);
+      render();
+      toast('ZAP not connected — report saved as pending.', 'error');
+    }
+  }
+
+  // ── RE-DOWNLOAD ──────────────────────────────────────────
+  async function redownload(id) {
+    if (!zapOK) {
+      const found = await detectZAP();
+      if (!found) { toast('ZAP not connected.', 'error'); return; }
+      zapOK = true;
+    }
+    const rpt = reports.find(r => r.id == id);
+    if (!rpt) return;
+
+    let url;
+    const t = rpt.dlType.toLowerCase();
+    if (t === 'html' || t === 'pdf') url = `${ZAP}/OTHER/core/other/htmlreport/`;
+    else if (t === 'xml')            url = `${ZAP}/OTHER/core/other/xmlreport/`;
+    else if (t === 'json')           url = `${ZAP}/OTHER/core/other/jsonreport/`;
+
+    window.open(url, '_blank');
+    toast('Opening report in new tab…', 'success');
+  }
+
+  // ── DELETE SELECTED ──────────────────────────────────────
+  function deleteSelected() {
+    const checked = [...document.querySelectorAll('#tb input[type="checkbox"]:checked')];
+    if (checked.length === 0) { toast('Select at least one report to delete.', 'error'); return; }
+    if (!confirm(`Delete ${checked.length} report(s)?`)) return;
+
+    const allRows = [...document.querySelectorAll('#tb tr')];
+    const start   = (currentPage - 1) * perPage;
+    const toDelete = new Set();
+    checked.forEach(cb => {
+      const idx = allRows.indexOf(cb.closest('tr'));
+      toDelete.add(start + idx);
+    });
+    reports = reports.filter((_, i) => !toDelete.has(i));
+    saveReports(reports);
+    render();
+    toast(`${checked.length} report(s) deleted.`, 'success');
+  }
+
+  // ── PAGINATION ───────────────────────────────────────────
+  function totalPages()     { return Math.max(1, Math.ceil(reports.length / perPage)); }
+  function goPage(p)        { currentPage = Math.max(1, Math.min(p, totalPages())); render(); }
+  function changePerPage(v) { perPage = parseInt(v); currentPage = 1; render(); }
+  function toggleAll(cb)    { document.querySelectorAll('#tb input[type="checkbox"]').forEach(c => c.checked = cb.checked); }
+
+  // ── INIT ─────────────────────────────────────────────────
+  detectZAP().then(ok => { zapOK = ok; });
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adamsbridge — Targets</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-critical:      #E24B4A;
+    --color-critical-bg:   #FCEBEB;
+    --color-critical-text: #791F1F;
+    --color-high:          #EF9F27;
+    --color-high-bg:       #FAEEDA;
+    --color-high-text:     #854F0B;
+    --color-medium:        #D85A30;
+    --color-medium-bg:     #FAECE7;
+    --color-medium-text:   #993C1D;
+    --color-low:           #639922;
+    --color-low-bg:        #EAF3DE;
+    --color-low-text:      #3B6D11;
+    --color-info:          #378ADD;
+    --color-info-bg:       #E6F1FB;
+    --color-info-text:     #0C447C;
+
+    --sidebar-bg:          #1A1F2E;
+    --sidebar-text:        #C8CDD8;
+    --sidebar-active:      #FFFFFF;
+    --sidebar-active-bg:   rgba(255,255,255,0.08);
+    --sidebar-border:      rgba(255,255,255,0.06);
+
+    --topbar-bg:           #1A1F2E;
+    --surface:             #FFFFFF;
+    --page-bg:             #F4F5F8;
+    --border:              #E5E7EB;
+    --border-light:        #F0F1F4;
+    --table-header-bg:     #2D3348;
+
+    --text-primary:        #111827;
+    --text-secondary:      #6B7280;
+    --text-tertiary:       #9CA3AF;
+
+    --brand:               #E8A128;
+    --brand-dark:          #C8871A;
+
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--page-bg);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 220px;
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .logo {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--brand);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-name { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: -0.02em; }
+  .logo-badge {
+    font-size: 9px; font-weight: 500;
+    background: rgba(232,161,40,0.2); color: var(--brand);
+    padding: 2px 6px; border-radius: 20px; margin-left: auto; letter-spacing:.04em;
+  }
+
+  .nav { padding: 12px 10px; flex: 1; }
+
+  .nav-section-label {
+    font-size: 10px; font-weight: 500;
+    color: rgba(255,255,255,0.30);
+    letter-spacing:.08em; text-transform:uppercase;
+    padding: 8px 10px 4px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    color: #C8CDD8;
+    font-size: 13.5px; font-weight: 400;
+    transition: all .15s;
+    position: relative;
+    margin-bottom: 1px;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+
+  .nav-item.active {
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-active);
+    font-weight: 500;
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 18px;
+    background: var(--brand);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: .8; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  a.nav-item { text-decoration: none; color: #C8CDD8; }
+
+  .sidebar-footer {
+    padding: 14px 10px;
+    border-top: 1px solid var(--sidebar-border);
+  }
+
+  .user-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius-md);
+    cursor: pointer; transition: background .15s;
+  }
+
+  .user-item:hover { background: rgba(255,255,255,0.05); }
+
+  .user-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #D85A30, #E8A128);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+
+  .user-name { font-size: 12.5px; font-weight: 500; color: #fff; }
+  .user-role { font-size: 10.5px; color: var(--sidebar-text); }
+
+  /* ── Main ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── Topbar (dark) ── */
+  .topbar {
+    background: var(--topbar-bg);
+    padding: 0 24px;
+    height: 52px;
+    display: flex; align-items: center; gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .topbar-menu {
+    width: 28px; height: 28px; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+  }
+
+  .topbar-menu span {
+    display: block; height: 1.5px; background: rgba(255,255,255,0.6); border-radius: 2px;
+  }
+
+  .topbar-grid {
+    display: grid; grid-template-columns: repeat(3,6px); grid-template-rows: repeat(3,6px);
+    gap: 3px; cursor: pointer;
+  }
+
+  .topbar-grid span {
+    width: 5px; height: 5px; background: rgba(255,255,255,0.6); border-radius: 1px;
+  }
+
+  .topbar-logo-text { font-size: 15px; font-weight: 600; color: #fff; letter-spacing:-0.02em; }
+  .topbar-logo-dot  { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+
+  .topbar-spacer { flex: 1; }
+
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+  .icon-btn-dark {
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-md);
+    cursor: pointer; color: rgba(255,255,255,0.6);
+    transition: all .15s; position: relative;
+  }
+
+  .icon-btn-dark:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--color-critical); border: 1.5px solid var(--topbar-bg);
+  }
+
+  .org-pill-dark {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 12px 5px 8px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 12.5px; font-weight: 500;
+    color: rgba(255,255,255,0.85);
+    transition: all .15s;
+  }
+
+  .org-pill-dark:hover { border-color: rgba(255,255,255,0.25); }
+  .org-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 4px 12px 4px 4px;
+    cursor: pointer; transition: all .15s;
+  }
+
+  .user-chip:hover { background: rgba(255,255,255,0.15); }
+
+  .user-chip-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg,#D85A30,#E8A128);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 600; color: #fff;
+  }
+
+  .user-chip-name { font-size: 12px; font-weight: 600; color: #fff; letter-spacing:.01em; }
+
+  /* ── Content ── */
+  .content { flex: 1; overflow-y: auto; padding: 22px 24px; }
+
+  /* ── Page header ── */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .page-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+
+  .action-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 12.5px; font-weight: 500;
+    color: var(--text-secondary);
+    transition: all .15s;
+  }
+
+  .action-btn:hover { background: var(--page-bg); border-color: #C8CAD0; color: var(--text-primary); }
+  .action-btn:active { transform: scale(.98); }
+
+  .action-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .btn-primary {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--brand);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 12.5px; font-weight: 600;
+    color: #fff;
+    transition: all .15s;
+  }
+
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-primary:active { transform: scale(.98); }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  thead tr {
+    background: var(--table-header-bg);
+  }
+
+  thead th {
+    padding: 11px 16px;
+    font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.75);
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  thead th:last-child { border-right: none; }
+  thead th:hover { color: #fff; }
+
+  thead th.check-col { width: 44px; }
+  thead th.addr-col  { width: 22%; }
+  thead th.desc-col  { width: 16%; }
+  thead th.type-col  { width: 14%; }
+  thead th.vuln-col  { width: 20%; }
+  thead th.scan-col  { width: 22%; }
+  thead th.stat-col  { width: 12%; }
+
+  .th-inner { display: flex; align-items: center; gap: 5px; }
+
+  .filter-icon {
+    width: 12px; height: 12px; opacity: .5;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background .1s;
+    cursor: pointer;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FAFBFC; }
+  tbody tr.selected { background: #FFF8EE; }
+
+  tbody td {
+    padding: 11px 16px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    border-right: 1px solid var(--border-light);
+    vertical-align: middle;
+  }
+
+  tbody td:last-child { border-right: none; }
+
+  /* checkbox */
+  .cb-wrap {
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: var(--brand);
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  /* address cell */
+  .addr-cell { color: var(--text-primary); font-weight: 500; font-size: 12.5px; }
+
+  /* vuln badges */
+  .vuln-badges { display: flex; align-items: center; gap: 4px; }
+
+  .vbadge {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .vb-critical { background: var(--color-critical-bg); color: var(--color-critical-text); border: 1.5px solid var(--color-critical); }
+  .vb-high     { background: var(--color-high-bg);     color: var(--color-high-text);     border: 1.5px solid var(--color-high); }
+  .vb-medium   { background: var(--color-medium-bg);   color: var(--color-medium-text);   border: 1.5px solid var(--color-medium); }
+  .vb-low      { background: var(--color-low-bg);      color: var(--color-low-text);      border: 1.5px solid var(--color-low); }
+  .vb-info     { background: var(--color-info-bg);     color: var(--color-info-text);     border: 1.5px solid var(--color-info); }
+
+  /* status badges */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 500;
+    padding: 3px 9px; border-radius: 20px;
+  }
+
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .s-inprogress { background: #FFF3E0; color: #E65100; }
+  .s-inprogress .status-dot { background: #EF9F27; }
+
+  .s-completed  { background: #EAF3DE; color: #3B6D11; }
+  .s-completed .status-dot  { background: #639922; }
+
+  .s-notscanned { background: #F3F4F6; color: #6B7280; }
+  .s-notscanned .status-dot { background: #9CA3AF; }
+
+  /* scan time */
+  .scan-time { font-size: 12px; color: var(--text-tertiary); }
+
+  /* ── Pagination ── */
+  .pagination {
+    display: flex; align-items: center;
+    padding: 13px 18px;
+    border-top: 1px solid var(--border-light);
+    background: var(--surface);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .records-per-page { display: flex; align-items: center; gap: 8px; }
+
+  .rpp-select {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer; font-size: 12.5px;
+    font-family: var(--font); color: var(--text-primary);
+  }
+
+  .page-info { margin: 0 auto; }
+  .page-info strong { font-weight: 600; color: var(--text-primary); }
+
+  .page-controls { display: flex; align-items: center; gap: 4px; }
+
+  .page-btn {
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer; font-size: 12px;
+    color: var(--text-secondary);
+    transition: all .15s;
+    font-family: var(--font);
+  }
+
+  .page-btn:hover { border-color: #C8CAD0; background: var(--page-bg); color: var(--text-primary); }
+  .page-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* scrollbar */
+  .content::-webkit-scrollbar { width: 5px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: #DDE0E6; border-radius: 10px; }
+
+  /* animations */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(6px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .page-header  { animation: fadeUp .25s ease both; }
+  .table-wrap   { animation: fadeUp .25s .08s ease both; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1L2 4v4c0 3.3 2.5 6 6 7 3.5-1 6-3.7 6-7V4L8 1z" fill="white" opacity=".9"/>
+      </svg>
+    </div>
+    <span class="logo-name">adamsbridge</span>
+    <span class="logo-badge">BETA</span>
+  </div>
+
+  <nav class="nav">
+    <span class="nav-section-label">Main</span>
+    <a class="nav-item" href="adamsbridge-dashboard.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="8.5" y="1" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="1" y="8.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="8.5" y="8.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item active" href="adamsbridge-targets.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/></svg>
+      Targets
+    </a>
+    <a class="nav-item" href="adamsbridge-scans.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><line x1="1.5" y1="6.5" x2="14.5" y2="6.5" stroke="currentColor" stroke-width="1.4"/><line x1="5" y1="10" x2="8.5" y2="10" stroke="currentColor" stroke-width="1.4"/></svg>
+      Scans <span class="nav-badge">3</span>
+    </a>
+    <span class="nav-section-label">Security</span>
+    <a class="nav-item" href="adamsbridge-vulnerabilities.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L2 4.5V8c0 3.5 2.5 6 6 6.5 3.5-.5 6-3 6-6.5V4.5L8 1.5z" stroke="currentColor" stroke-width="1.4"/><line x1="8" y1="6" x2="8" y2="9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="10.5" r=".7" fill="currentColor"/></svg>
+      Vulnerabilities
+    </a>
+    <a class="nav-item" href="adamsbridge-reports.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/><line x1="5.5" y1="5.5" x2="10.5" y2="5.5" stroke="currentColor" stroke-width="1.3"/><line x1="5.5" y1="8" x2="10.5" y2="8" stroke="currentColor" stroke-width="1.3"/><line x1="5.5" y1="10.5" x2="8.5" y2="10.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Reports
+    </a>
+    <a class="nav-item" href="adamsbridge-about.html">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><line x1="8" y1="7" x2="8" y2="11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5.2" r=".7" fill="currentColor"/></svg>
+      About
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-item">
+      <div class="user-avatar">DK</div>
+      <div class="user-info">
+        <div class="user-name">Dinesh Kumar</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Dark topbar -->
+  <header class="topbar">
+    <div class="topbar-grid">
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+
+    <span class="topbar-logo-text">adamsbridge</span>
+    <div class="topbar-logo-dot"></div>
+
+    <div class="topbar-spacer"></div>
+
+    <div class="topbar-actions">
+      <div class="icon-btn-dark" title="Notifications">
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1.5C5.5 1.5 3.5 3.5 3.5 6v3L2 11h12l-1.5-2V6c0-2.5-2-4.5-4.5-4.5z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M6.5 11.5c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span class="notif-dot"></span>
+      </div>
+
+      <div class="org-pill-dark">
+        <div class="org-dot"></div>
+        Adamsbridge
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="user-chip">
+        <div class="user-chip-avatar">DK</div>
+        <span class="user-chip-name">DINESH KUMAR</span>
+      </div>
+
+      <div class="icon-btn-dark" title="Home">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 8L8 2l6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 6v7h3v-3h2v3h3V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="icon-btn-dark" title="Sign out">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M10 11l3-3-3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="13" y1="8" x2="6" y2="8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <h1 class="page-title">Targets</h1>
+      <div class="header-actions">
+        <button class="action-btn" onclick="exportCSV()">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          Export CSV
+        </button>
+        <button class="action-btn" onclick="generateReport()">
+          <svg viewBox="0 0 16 16" fill="none">
+            <rect x="2.5" y="1.5" width="11" height="13" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="5" y1="5.5" x2="11" y2="5.5" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="5" y1="8" x2="11" y2="8" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="5" y1="10.5" x2="8" y2="10.5" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          Generate Report
+        </button>
+        <button class="action-btn" onclick="scanSelected()">
+          <svg viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/>
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/>
+            <circle cx="8" cy="8" r="1" fill="currentColor"/>
+          </svg>
+          Scan
+        </button>
+        <button class="action-btn" onclick="deleteSelected()" style="color:#E24B4A">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 10h8l1-10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Delete
+        </button>
+        <button class="btn-primary" onclick="addTarget()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <line x1="7" y1="2" x2="7" y2="12" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="2" y1="7" x2="12" y2="7" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Add Target
+        </button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="check-col">
+              <div class="cb-wrap">
+                <input type="checkbox" id="check-all" onchange="toggleAll(this)">
+              </div>
+            </th>
+            <th class="addr-col">
+              <div class="th-inner">
+                Address
+                <svg class="filter-icon" viewBox="0 0 12 12" fill="none">
+                  <path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </th>
+            <th class="desc-col">
+              <div class="th-inner">
+                Description
+                <svg class="filter-icon" viewBox="0 0 12 12" fill="none">
+                  <path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </th>
+            <th class="type-col">
+              <div class="th-inner">
+                Type
+                <svg class="filter-icon" viewBox="0 0 12 12" fill="none">
+                  <path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </th>
+            <th class="vuln-col">
+              <div class="th-inner">
+                Vulnerabilities
+                <svg class="filter-icon" viewBox="0 0 12 12" fill="none">
+                  <path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </th>
+            <th class="scan-col">
+              <div class="th-inner">
+                Last Scan
+                <svg class="filter-icon" viewBox="0 0 12 12" fill="none">
+                  <path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </th>
+            <th class="stat-col">
+              <div class="th-inner">
+                Status
+                <svg class="filter-icon" viewBox="0 0 12 12" fill="none">
+                  <path d="M1 3h10M3 6h6M5 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="records-per-page">
+          Records Per Page
+          <select class="rpp-select" onchange="changePerPage(this.value)">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+
+        <div class="page-info" id="page-info">
+          Displaying records <strong>1-10</strong> of <strong>10</strong>
+        </div>
+
+        <div class="page-controls">
+          <button class="page-btn" onclick="goPage(1)" title="First">«</button>
+          <button class="page-btn" onclick="goPage(currentPage-1)" title="Prev">‹</button>
+          <button class="page-btn active" id="page-num">1</button>
+          <button class="page-btn" onclick="goPage(currentPage+1)" title="Next">›</button>
+          <button class="page-btn" onclick="goPage(totalPages())" title="Last">»</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Add Target Modal -->
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;display:none;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:28px 32px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
+    <div style="font-size:16px;font-weight:700;margin-bottom:6px">Add Target</div>
+    <div style="font-size:13px;color:#6B7280;margin-bottom:20px">Add a new target URL or IP address to scan</div>
+
+    <div style="margin-bottom:14px">
+      <label style="font-size:12.5px;font-weight:500;color:#6B7280;display:block;margin-bottom:5px">Address / URL *</label>
+      <input id="inp-addr" type="text" placeholder="https://example.com or 192.168.1.1"
+        style="width:100%;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-family:inherit;font-size:13px;outline:none"
+        onfocus="this.style.borderColor='#E8A128'" onblur="this.style.borderColor='#E5E7EB'"/>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <label style="font-size:12.5px;font-weight:500;color:#6B7280;display:block;margin-bottom:5px">Description</label>
+      <input id="inp-desc" type="text" placeholder="Optional description"
+        style="width:100%;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-family:inherit;font-size:13px;outline:none"
+        onfocus="this.style.borderColor='#E8A128'" onblur="this.style.borderColor='#E5E7EB'"/>
+    </div>
+
+    <div style="margin-bottom:20px">
+      <label style="font-size:12.5px;font-weight:500;color:#6B7280;display:block;margin-bottom:5px">Type</label>
+      <select id="inp-type"
+        style="width:100%;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-family:inherit;font-size:13px;outline:none;background:#fff;cursor:pointer">
+        <option>Web/Network</option>
+        <option>Web Application</option>
+        <option>API</option>
+        <option>Network</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button onclick="closeModal()"
+        style="flex:1;padding:9px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;font-family:inherit;font-size:13px;font-weight:500;color:#6B7280;cursor:pointer">
+        Cancel
+      </button>
+      <button onclick="saveTarget()"
+        style="flex:2;padding:9px;border:none;border-radius:8px;background:#E8A128;font-family:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer">
+        Add Target
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Storage key shared with Scans page ──
+  const STORAGE_KEY = 'adamsbridge_targets';
+
+  // ── Load targets from localStorage ──────
+  function loadTargets() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch(e) { return []; }
+  }
+
+  // ── Save targets to localStorage ────────
+  function saveTargets(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  let targets    = loadTargets();
+  let currentPage = 1;
+  let perPage     = 10;
+  const vbClass   = ['vb-critical','vb-high','vb-medium','vb-low','vb-info'];
+
+  // ── Modal ────────────────────────────────
+  function addTarget() {
+    document.getElementById('inp-addr').value = '';
+    document.getElementById('inp-desc').value = '';
+    document.getElementById('inp-type').value = 'Web/Network';
+    const overlay = document.getElementById('modal-overlay');
+    overlay.style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').style.display = 'none';
+  }
+
+  function saveTarget() {
+    const addr = document.getElementById('inp-addr').value.trim();
+    const desc = document.getElementById('inp-desc').value.trim();
+    const type = document.getElementById('inp-type').value;
+
+    if (!addr) {
+      alert('Please enter an address or URL.');
+      return;
+    }
+
+    const newTarget = {
+      addr:   addr,
+      desc:   desc,
+      type:   type,
+      vuln:   [0,0,0,0,0],
+      scan:   '',
+      status: 'notscanned',
+      id:     Date.now()
+    };
+
+    targets.unshift(newTarget);
+    saveTargets(targets);
+    closeModal();
+    renderTable();
+  }
+
+  // Close modal on outside click
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Status badge ─────────────────────────
+  function statusBadge(s) {
+    if (s === 'inprogress') return `<span class="status-badge s-inprogress"><span class="status-dot"></span>In-progress</span>`;
+    if (s === 'completed')  return `<span class="status-badge s-completed"><span class="status-dot"></span>Completed</span>`;
+    return `<span class="status-badge s-notscanned"><span class="status-dot"></span>Not Scanned</span>`;
+  }
+
+  // ── Render table ─────────────────────────
+  function renderTable() {
+    const start = (currentPage - 1) * perPage;
+    const end   = Math.min(start + perPage, targets.length);
+    const rows  = targets.slice(start, end);
+
+    if (targets.length === 0) {
+      document.getElementById('table-body').innerHTML = `
+        <tr><td colspan="7" style="text-align:center;padding:40px;color:#9CA3AF;font-size:13px">
+          No targets yet — click <strong>Add Target</strong> to get started
+        </td></tr>`;
+      document.getElementById('page-info').innerHTML = `Displaying records <strong>0</strong> of <strong>0</strong>`;
+      return;
+    }
+
+    document.getElementById('table-body').innerHTML = rows.map((t, i) => `
+      <tr onclick="this.classList.toggle('selected')">
+        <td><div class="cb-wrap"><input type="checkbox" onclick="event.stopPropagation()"></div></td>
+        <td class="addr-cell">${t.addr}</td>
+        <td>${t.desc || '<span style="color:var(--text-tertiary)">—</span>'}</td>
+        <td>${t.type}</td>
+        <td>
+          <div class="vuln-badges">
+            ${t.vuln.map((v,j) => `<div class="vbadge ${vbClass[j]}">${v}</div>`).join('')}
+          </div>
+        </td>
+        <td class="scan-time">${t.scan ? 'Last Scanned on ' + t.scan : '<span style="color:var(--text-tertiary)">—</span>'}</td>
+        <td>${statusBadge(t.status)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('page-info').innerHTML =
+      `Displaying records <strong>${start+1}–${end}</strong> of <strong>${targets.length}</strong>`;
+    document.getElementById('page-num').textContent = currentPage;
+  }
+
+  function totalPages() { return Math.max(1, Math.ceil(targets.length / perPage)); }
+  function goPage(p)    { currentPage = Math.max(1, Math.min(p, totalPages())); renderTable(); }
+  function changePerPage(v) { perPage = parseInt(v); currentPage = 1; renderTable(); }
+  function toggleAll(cb) { document.querySelectorAll('#table-body input[type="checkbox"]').forEach(c => c.checked = cb.checked); }
+
+  function deleteSelected() {
+    const checked = [...document.querySelectorAll('#table-body input[type="checkbox"]:checked')];
+    if (checked.length === 0) { alert('Select at least one target to delete.'); return; }
+    if (!confirm(`Delete ${checked.length} selected target(s)?`)) return;
+
+    const rows  = document.querySelectorAll('#table-body tr');
+    const start = (currentPage - 1) * perPage;
+    const toDelete = [];
+    checked.forEach(cb => {
+      const rowIdx = [...cb.closest('tbody').querySelectorAll('tr')].indexOf(cb.closest('tr'));
+      toDelete.push(start + rowIdx);
+    });
+    targets = targets.filter((_, i) => !toDelete.includes(i));
+    saveTargets(targets);
+    renderTable();
+  }
+
+  function scanSelected() {
+    const checked = [...document.querySelectorAll('#table-body input[type="checkbox"]:checked')];
+    if (checked.length === 0) { alert('Select at least one target to scan.'); return; }
+    window.location.href = 'adamsbridge-scans.html';
+  }
+
+  function exportCSV() {
+    const rows = [['Address','Description','Type','Status']];
+    targets.forEach(t => rows.push([t.addr, t.desc, t.type, t.status]));
+    const csv  = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const link = document.createElement('a');
+    link.href  = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    link.download = 'targets.csv';
+    link.click();
+  }
+
+  function generateReport() { alert('Generating report…'); }
+
+  renderTable();
+</script>
+</body>
+</html>
