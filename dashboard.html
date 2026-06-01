@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adamsbridge — Dashboard</title>
+<title>Secure — Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -203,37 +203,37 @@ a.nav-item{text-decoration:none;color:#C8CDD8}
 <aside class="sidebar">
   <div class="logo">
     <div class="logo-icon"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M8 1L2 4v4c0 3.3 2.5 6 6 7 3.5-1 6-3.7 6-7V4L8 1z" fill="white"/></svg></div>
-    <span class="logo-name">adamsbridge</span>
+    <span class="logo-name">Secure_Dashboard</span>
     <span class="logo-badge">BETA</span>
   </div>
   <nav class="nav">
     <span class="nav-section-label">Main</span>
-    <a class="nav-item active" href="adamsbridge-dashboard.html">
+    <a class="nav-item active" href="dashboard.html">
       <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="8.5" y="1" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="1" y="8.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="8.5" y="8.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/></svg>Dashboard
     </a>
-    <a class="nav-item" href="adamsbridge-targets.html">
+    <a class="nav-item" href="targets.html">
       <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="3.5" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/></svg>Targets
     </a>
-    <a class="nav-item" href="adamsbridge-scans.html">
+    <a class="nav-item" href="scans.html">
       <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><line x1="1.5" y1="6.5" x2="14.5" y2="6.5" stroke="currentColor" stroke-width="1.4"/><line x1="5" y1="10" x2="8.5" y2="10" stroke="currentColor" stroke-width="1.4"/></svg>
       Scans <span class="nav-badge" id="nav-scan-count" style="display:none"></span>
     </a>
     <span class="nav-section-label">Security</span>
-    <a class="nav-item" href="adamsbridge-vulnerabilities.html">
+    <a class="nav-item" href="vulnerabilities.html">
       <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L2 4.5V8c0 3.5 2.5 6 6 6.5 3.5-.5 6-3 6-6.5V4.5L8 1.5z" stroke="currentColor" stroke-width="1.4"/><line x1="8" y1="6" x2="8" y2="9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="10.5" r=".7" fill="currentColor"/></svg>
       Vulnerabilities <span class="nav-badge" id="nav-vuln-count" style="display:none"></span>
     </a>
-    <a class="nav-item" href="adamsbridge-reports.html">
+    <a class="nav-item" href="reports.html">
       <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/><line x1="5.5" y1="5.5" x2="10.5" y2="5.5" stroke="currentColor" stroke-width="1.3"/><line x1="5.5" y1="8" x2="10.5" y2="8" stroke="currentColor" stroke-width="1.3"/><line x1="5.5" y1="10.5" x2="8.5" y2="10.5" stroke="currentColor" stroke-width="1.3"/></svg>Reports
     </a>
-    <a class="nav-item" href="adamsbridge-about.html">
+    <a class="nav-item" href="about.html">
       <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><line x1="8" y1="7" x2="8" y2="11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5.2" r=".7" fill="currentColor"/></svg>About
     </a>
   </nav>
   <div class="sidebar-footer">
     <div class="user-item">
       <div class="user-avatar">DK</div>
-      <div><div class="user-name">Dinesh Kumar</div><div class="user-role">Administrator</div></div>
+      <div><div class="user-name">Cyber-Bot</div><div class="user-role">Administrator</div></div>
     </div>
   </div>
 </aside>
@@ -276,14 +276,14 @@ a.nav-item{text-decoration:none;color:#C8CDD8}
         <div id="threat-title" style="font-weight:600;font-size:13.5px"></div>
         <div id="threat-desc" style="font-size:12px;margin-top:2px;opacity:0.8"></div>
       </div>
-      <a href="adamsbridge-vulnerabilities.html" style="font-size:12px;font-weight:500;text-decoration:none;padding:5px 14px;border-radius:20px;border:1.5px solid currentColor;white-space:nowrap">View Details →</a>
+      <a href="vulnerabilities.html" style="font-size:12px;font-weight:500;text-decoration:none;padding:5px 14px;border-radius:20px;border:1.5px solid currentColor;white-space:nowrap">View Details →</a>
     </div>
 
     <!-- ── SCAN TICKER ── -->
     <div id="scan-ticker" style="display:none;align-items:center;gap:10px;padding:8px 16px;background:#EEF2FF;border:1px solid #C7D2FE;border-radius:8px;margin-bottom:14px">
       <span style="width:8px;height:8px;border-radius:50%;background:#4F46E5;animation:pulse 1s infinite;flex-shrink:0;display:inline-block"></span>
       <span id="scan-ticker-text" style="font-size:12.5px;font-weight:500;color:#3730A3"></span>
-      <a href="adamsbridge-scans.html" style="font-size:12px;color:#4F46E5;margin-left:auto;font-weight:500">View Scans →</a>
+      <a href="scans.html" style="font-size:12px;color:#4F46E5;margin-left:auto;font-weight:500">View Scans →</a>
     </div>
 
     <!-- ── STAT CARDS ── -->
@@ -464,7 +464,7 @@ a.nav-item{text-decoration:none;color:#C8CDD8}
       <div class="panel">
         <div class="panel-hdr">
           <div><div class="panel-title">Most Vulnerable Targets</div><div class="panel-sub" id="targets-sub">Loaded from storage</div></div>
-          <a class="panel-link" href="adamsbridge-targets.html">View all</a>
+          <a class="panel-link" href="targets.html">View all</a>
         </div>
         <div id="targets-list">
           <div style="padding:24px;text-align:center;color:var(--tt);font-size:12px">Loading…</div>
@@ -475,7 +475,7 @@ a.nav-item{text-decoration:none;color:#C8CDD8}
       <div class="panel">
         <div class="panel-hdr">
           <div><div class="panel-title">Top Vulnerabilities</div><div class="panel-sub" id="vulns-sub">Live from ZAP</div></div>
-          <a class="panel-link" href="adamsbridge-vulnerabilities.html">View all</a>
+          <a class="panel-link" href="vulnerabilities.html">View all</a>
         </div>
         <div id="vulns-list">
           <div style="padding:24px;text-align:center;color:var(--tt);font-size:12px">Loading…</div>
@@ -804,7 +804,7 @@ function loadTargetsPanel() {
     document.getElementById('targets-list').innerHTML = `
       <div style="padding:28px;text-align:center;color:var(--tt);font-size:12px">
         No targets yet.<br>
-        <a href="adamsbridge-targets.html" style="color:var(--brand-d);font-weight:500">Add your first target →</a>
+        <a href="targets.html" style="color:var(--brand-d);font-weight:500">Add your first target →</a>
       </div>`;
     return;
   }
@@ -832,7 +832,7 @@ function updateVulnsPanel() {
   const labelMap = {High:'High',Medium:'Medium',Low:'Low',Informational:'Info'};
   document.getElementById('vulns-sub').textContent = `${alerts.length} total alerts${zapOK ? '' : ' (cached)'}`;
   document.getElementById('vulns-list').innerHTML = sorted.map(v => `
-    <div class="vuln-row" onclick="window.location='adamsbridge-vulnerabilities.html'">
+    <div class="vuln-row" onclick="window.location='vulnerabilities.html'">
       <span class="vuln-name" title="${v.name}">${v.name}</span>
       <span class="badge ${badgeMap[v.risk]||'bc bi'}">${labelMap[v.risk]||v.risk}</span>
       <span class="vuln-count">${v.count}</span>
