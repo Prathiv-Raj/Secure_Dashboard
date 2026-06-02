@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secure — Vulnerabilities</title>
+<title>Secure_Dashboard — Vulnerabilities</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -194,6 +194,9 @@
   @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   .page-header,.zap-statusbar{animation:fadeUp .25s ease both}
   .table-wrap{animation:fadeUp .28s .07s ease both}
+  .url-list { display:flex; flex-direction:column; gap:3px; }
+  .url-more-badge { display:inline-block;font-size:11px;font-weight:600;background:#E6F1FB;color:#0C447C;border:1px solid #378ADD;border-radius:20px;padding:2px 9px;cursor:pointer;white-space:nowrap;transition:background .15s; }
+  .url-more-badge:hover { background:#378ADD;color:#fff; }
 </style>
 </head>
 <body>
@@ -206,7 +209,7 @@
         <path d="M8 1L2 4v4c0 3.3 2.5 6 6 7 3.5-1 6-3.7 6-7V4L8 1z" fill="white"/>
       </svg>
     </div>
-    <span class="logo-name">Secure-Dashboard</span>
+    <span class="logo-name">secure_dashboard</span>
     <span class="logo-badge">BETA</span>
   </div>
   <nav class="nav">
@@ -249,13 +252,13 @@
 <div class="main">
   <header class="topbar">
     <div class="topbar-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <span class="topbar-logo-text">Secure-Dashboard</span>
+    <span class="topbar-logo-text">secure_dashboard</span>
     <div class="topbar-logo-dot"></div>
     <div class="topbar-spacer"></div>
     <div class="topbar-actions">
       <div class="icon-btn-dark"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C5.5 1.5 3.5 3.5 3.5 6v3L2 11h12l-1.5-2V6C12.5 3.5 10.5 1.5 8 1.5z" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 11.5a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.3"/></svg><span class="notif-dot"></span></div>
-      <div class="org-pill-dark"><div class="org-dot"></div>Adamsbridge<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
-      <div class="user-chip"><div class="user-chip-avatar">DK</div><span class="user-chip-name">DINESH KUMAR</span></div>
+      <div class="org-pill-dark"><div class="org-dot"></div>Secure_Dashboard<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+      <div class="user-chip"><div class="user-chip-avatar">DK</div><span class="user-chip-name">CYBER-BOT</span></div>
       <div class="icon-btn-dark"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8L8 2l6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 6v7h3v-3h2v3h3V6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="icon-btn-dark"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M10 11l3-3-3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="13" y1="8" x2="6" y2="8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
     </div>
@@ -392,7 +395,7 @@
   let API  = `${ZAP}/JSON`;
 
   // ── STORAGE KEYS ─────────────────────────────────────────
-  const VULNS_STORE = 'adamsbridge_vulns';
+  const VULNS_STORE = 'secure_vulns';
 
   // ── STATE ────────────────────────────────────────────────
   let allVulns     = [];
@@ -500,24 +503,36 @@
 
   // Map raw ZAP alert objects → display objects
   function mapAlerts(alerts) {
-    return alerts.map(a => ({
-      severity:  riskMap[a.risk] || 'info',
-      name:      a.name || 'Unknown',
-      sub:       a.description ? a.description.slice(0,80) + (a.description.length>80?'…':'') : '',
-      url:       a.url || '',
-      param:     a.param || '',
-      lastSeen:  a.lastSeen || new Date().toLocaleString(),
-      status:    'open',
-      attack:    a.attack    || '',
-      evidence:  a.evidence  || '',
-      desc:      a.description || '',
-      solution:  a.solution  || '',
-      cwe:       a.cweid     || '',
-      wasc:      a.wascid    || '',
-      reference: a.reference || '',
-      risk:      a.risk      || '',
-      riskCode:  parseInt(a.riskcode) || 0,
-    }));
+    // ── Group duplicate vulnerabilities by name+severity → collect all URLs ──
+    const grouped = {};
+    alerts.forEach(a => {
+      const key = (a.name || 'Unknown') + '||' + (a.risk || '');
+      if (!grouped[key]) {
+        grouped[key] = {
+          severity:  riskMap[a.risk] || 'info',
+          name:      a.name || 'Unknown',
+          sub:       a.description ? a.description.slice(0,80) + (a.description.length>80?'…':'') : '',
+          urls:      [],    // all affected URLs
+          param:     a.param || '',
+          lastSeen:  new Date().toLocaleString(),
+          status:    'open',
+          attack:    a.attack    || '',
+          evidence:  a.evidence  || '',
+          desc:      a.description || '',
+          solution:  a.solution  || '',
+          cwe:       a.cweid     || '',
+          wasc:      a.wascid    || '',
+          reference: a.reference || '',
+          risk:      a.risk      || '',
+          riskCode:  parseInt(a.riskcode) || 0,
+        };
+      }
+      // Add unique URLs only
+      if (a.url && !grouped[key].urls.includes(a.url)) {
+        grouped[key].urls.push(a.url);
+      }
+    });
+    return Object.values(grouped);
   }
 
   function updateSummaryBar() {
@@ -574,7 +589,19 @@
     const s = (currentPage-1)*perPage;
     const e = Math.min(s+perPage, data.length);
 
-    document.getElementById('tb').innerHTML = data.slice(s,e).map((v,i) => `
+    document.getElementById('tb').innerHTML = data.slice(s,e).map((v,i) => {
+      const urls    = Array.isArray(v.urls) ? v.urls : (v.url ? [v.url] : []);
+      const urlHtml = urls.length === 0
+        ? '<span style="color:var(--text-tertiary)">—</span>'
+        : urls.length === 1
+          ? `<a class="url-cell" href="${urls[0]}" target="_blank" title="${urls[0]}">${urls[0]}</a>`
+          : `<div class="url-list">
+               <a class="url-cell" href="${urls[0]}" target="_blank" title="${urls[0]}">${urls[0]}</a>
+               <span class="url-more-badge" title="${urls.slice(1).join('\n')}" onclick="event.stopPropagation();showDetail(${s+i})">
+                 +${urls.length-1} more URL${urls.length>2?'s':''}
+               </span>
+             </div>`;
+      return `
       <tr onclick="this.classList.toggle('selected')">
         <td><div class="cb-wrap"><input type="checkbox" onclick="event.stopPropagation()"></div></td>
         <td>${sevBadge(v.severity)}</td>
@@ -582,12 +609,13 @@
           <div class="vuln-name-primary">${v.name}</div>
           ${v.sub ? `<div class="vuln-name-secondary">${v.sub}</div>` : ''}
         </td>
-        <td><a class="url-cell" href="${v.url}" target="_blank" title="${v.url}">${v.url}</a></td>
+        <td>${urlHtml}</td>
         <td style="font-size:12px">${v.param||'<span style="color:var(--text-tertiary)">—</span>'}</td>
         <td class="scan-time">${v.lastSeen}</td>
         <td><span class="status-open">Open</span></td>
         <td><button class="detail-btn" onclick="event.stopPropagation();showDetail(${s+i})">View</button></td>
-      </tr>`).join('');
+      </tr>`;
+    }).join('');
 
     document.getElementById('pi').innerHTML =
       `Displaying records <strong>${s+1}–${e}</strong> of <strong>${data.length}</strong>`;
@@ -620,7 +648,9 @@
     document.getElementById('dp-risk-fill').style.width      = riskPct + '%';
     document.getElementById('dp-risk-fill').style.background = riskColor;
     document.getElementById('dp-risk-label').textContent = v.risk;
-    document.getElementById('dp-url').innerHTML       = `<a class="url-cell" href="${v.url}" target="_blank">${v.url||'—'}</a>`;
+    const detailUrls = Array.isArray(v.urls) ? v.urls : (v.url ? [v.url] : []);
+    document.getElementById('dp-url').innerHTML = detailUrls.length === 0 ? '—'
+      : detailUrls.map(u => `<a class="url-cell" href="${u}" target="_blank" style="display:block;margin-bottom:3px">${u}</a>`).join('');
     document.getElementById('dp-param').textContent   = v.param    || '—';
     document.getElementById('dp-attack').textContent  = v.attack   || '—';
     document.getElementById('dp-evidence').textContent = v.evidence || '—';
@@ -655,10 +685,10 @@
         if (chip) chip.classList.add('on');
       }
       if (_filterTarget) {
-        allVulns = allVulns.filter(v =>
-          v.url.includes(_filterTarget) ||
-          _filterTarget.includes(v.url.replace(/https?:\/\//,''))
-        );
+        allVulns = allVulns.filter(v => {
+          const urls = Array.isArray(v.urls) ? v.urls : (v.url ? [v.url] : []);
+          return urls.some(u => u.includes(_filterTarget) || _filterTarget.includes(u.replace(/https?:\/\//,'')));
+        });
         updateFilterCounts();
         showToast(`Showing vulnerabilities for: ${_filterTarget}`, 'success');
       }
@@ -669,8 +699,11 @@
   // ── ACTIONS ──────────────────────────────────────────────
   function exportCSV() {
     const data = filtered();
-    const rows = [['Severity','Name','URL','Parameter','Status']];
-    data.forEach(v => rows.push([v.severity, v.name, v.url, v.param, v.status]));
+    const rows = [['Severity','Name','Affected URLs','URL Count','Parameter','Status']];
+    data.forEach(v => {
+      const urls = Array.isArray(v.urls) ? v.urls : (v.url ? [v.url] : []);
+      rows.push([v.severity, v.name, urls.join(' | '), urls.length, v.param, v.status]);
+    });
     const csv  = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('
 ');
     const link = document.createElement('a');
